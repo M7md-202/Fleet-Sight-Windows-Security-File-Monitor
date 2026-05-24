@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block extra_head %}
+  <meta name="moj-backend-origin" content="{{ request.base_url | string }}" />
+{% endblock %}
+{% block body %}
+<div class="app-layout" id="app-layout">
+  <aside class="sidebar" id="app-sidebar" aria-label="Main navigation">
+    <a class="sidebar-brand" href="/">
+      <span class="logo-mark">M</span>
+      <span class="sidebar-brand-text">FleetSight</span>
+    </a>
+
+    {% if user_label or user_email %}
+    <div class="sidebar-account" aria-label="Account">
+      <div class="sidebar-section">Account</div>
+      <div class="sidebar-user">{{ user_label or user_email }}</div>
+    </div>
+    {% endif %}
+
+    <nav class="sidebar-nav">
+      <a href="/" class="sidebar-link {% if nav_active == 'home' %}active{% endif %}">Welcome</a>
+
+      <div class="sidebar-section">Features</div>
+      <a href="/features/security-monitor" class="sidebar-link {% if nav_active == 'security-monitor' %}active{% endif %}">Windows Security Monitor</a>
+      <a href="/features/file-integrity" class="sidebar-link {% if nav_active == 'fim' %}active{% endif %}">File integrity</a>
+      <a href="/features/change-log" class="sidebar-link {% if nav_active == 'changelog' %}active{% endif %}">Activity log</a>
+      <a href="/features/risk-scoring" class="sidebar-link {% if nav_active == 'risk' %}active{% endif %}">Risk scoring</a>
+
+      <div class="sidebar-section">Monitor</div>
+      <a href="/features/connect" class="sidebar-link {% if nav_active == 'connect' %}active{% endif %}">Connect &amp; test</a>
+      <a href="/dashboard" class="sidebar-link sidebar-link-dashboard {% if nav_active == 'dashboard' %}active{% endif %}">Live dashboard</a>
+    </nav>
+
+    <div class="sidebar-bottom-area">
+      <a href="/features/settings" class="sidebar-link {% if nav_active == 'settings' %}active{% endif %}">Settings</a>
+      {% if user_label or user_email %}
+      <button type="button" class="sidebar-link sidebar-link-logout" id="sidebar-logout-btn">Logout</button>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="app-column">
+    <header class="app-column-toolbar">
+      <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-expanded="true" aria-controls="app-sidebar" aria-label="Collapse sidebar" title="Toggle sidebar">☰</button>
+    </header>
+    <main class="app-main">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer app-footer-inner">
+      FleetSight — use the sidebar to explore each capability, then open the live dashboard for your fleet.
+    </footer>
+    <script src="/static/sidebar-layout.js" defer></script>
+    <script src="/static/moj-settings.js"></script>
+    <script src="/static/live-alerts.js" defer></script>
+    <script>
+      (function () {
+        var btn = document.getElementById("sidebar-logout-btn");
+        if (!btn) return;
+        btn.addEventListener("click", async function () {
+          try {
+            await fetch("/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" } });
+          } finally {
+            window.location.href = "/auth";
+          }
+        });
+      })();
+    </script>
+  </div>
+</div>
+{% endblock %}

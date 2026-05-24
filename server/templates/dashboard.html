@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Security workspace — MOJ Monitor{% endblock %}
+{% block content %}
+<main class="workspace">
+  {% if not user %}
+  <section class="auth-shell">
+    <article class="auth-card">
+      {% if auth_mode == "register" %}
+      <h1>Create your account</h1>
+      <p class="cell-muted">You are the first user. Register once; after that this screen becomes sign-in only.</p>
+      <div class="auth-grid auth-grid-single">
+        <form id="register-form">
+          <h3>Register</h3>
+          <input name="email" type="email" placeholder="Email" required />
+          <input name="phone" type="text" placeholder="Phone (optional)" />
+          <input name="password" type="password" placeholder="Password" required />
+          <select name="mfa_channel">
+            <option value="email">MFA via Email</option>
+            <option value="sms">MFA via SMS</option>
+          </select>
+          <button class="btn btn-primary" type="submit">Create account</button>
+        </form>
+      </div>
+      {% else %}
+      <h1>Sign in</h1>
+      <p class="cell-muted">Sign in with your email. We will send an MFA code.</p>
+      <div class="auth-grid auth-grid-single">
+        <form id="login-form">
+          <h3>Login</h3>
+          <input name="email" type="email" placeholder="Email" required />
+          <input name="password" type="password" placeholder="Password" required />
+          <button class="btn btn-primary" type="submit">Send MFA code</button>
+          <div class="inline-actions">
+            <button class="btn btn-ghost" type="button" id="forgot-password-btn">Forgot password</button>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+      <form id="mfa-form" class="hidden">
+        <h3>Verify MFA</h3>
+        <input name="code" type="text" placeholder="6-digit code" required />
+        <button class="btn btn-primary" type="submit">Verify and continue</button>
+      </form>
+      <form id="reset-form" class="hidden">
+        <h3>Reset password</h3>
+        <input name="email" type="email" placeholder="Account email" required />
+        <input name="code" type="text" placeholder="Verification code from email" required />
+        <input name="new_password" type="password" placeholder="New password" required />
+        <button class="btn btn-primary" type="submit">Reset password</button>
+      </form>
+      <p class="cell-muted" id="auth-message"></p>
+    </article>
+  </section>
+  {% else %}
+  <section class="console-layout">
+    <aside class="console-sidebar">
+      <div class="logo">MOJ Monitor</div>
+      <button class="tab-btn active" data-tab="security">Windows Security Monitor</button>
+      <button class="tab-btn" data-tab="integrity">File & folder integrity</button>
+      <button class="tab-btn" data-tab="activity">Activity log</button>
+      <button class="tab-btn" data-tab="connect">Connect & test</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+      <button class="tab-btn danger" id="logout-btn">Logout</button>
+    </aside>
+    <section class="console-main">
+      <div class="device-toolbar">
+        <label>Selected device</label>
+        <select id="device-select"></select>
+      </div>
+
+      <article class="tab-pane active" data-pane="security">
+        <h2>Windows Security Monitor</h2>
+        <p class="cell-muted">Firewall, Defender, BitLocker, and Windows Update are unified in one view.</p>
+        <div class="stats-row">
+          <div class="stat-card"><div class="label">Devices</div><div class="value">{{ stats.total }}</div></div>
+          <div class="stat-card high"><div class="label">Needs attention</div><div class="value">{{ stats.high }}</div></div>
+          <div class="stat-card med"><div class="label">Medium</div><div class="value">{{ stats.med }}</div></div>
+          <div class="stat-card low"><div class="label">Healthy</div><div class="value">{{ stats.low }}</div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Device</th><th>Risk</th><th>Recommendations</th></tr></thead>
+            <tbody>
+              {% for d in devices %}
+              <tr>
+                <td>{{ d.hostname }}<div class="cell-muted">{{ d.machine_id }}</div></td>
+                <td>{{ d.risk_score }}/100</td>
+                <td>{% if d.recommendations %}{{ d.recommendations|join(", ") }}{% else %}<span class="cell-muted">No open items</span>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="tab-pane" data-pane="integrity">
+        <h2>File & folder integrity</h2>
+        <div class="folder-grid">
+          <section class="panel">
+            <h3>Add monitored folder</h3>
+            <form id="folder-form">
+              <input name="display_name" placeholder="Folder name" required />
+              <input name="folder_path" placeholder="Folder path (e.g. C:\secure_docs)" required />
+              <div class="inline-actions">
+                <button class="btn btn-ghost" type="button" id="preview-folder-btn">Preview files</button>
+                <button class="btn btn-primary" type="submit">Submit folder</button>
+              </div>
+            </form>
+            <h4>File names in folder</h4>
+            <ul id="folder-preview" class="compact"></ul>
+          </section>
+          <section class="panel">
+            <h3>Monitored folders</h3>
+            <input id="folder-search" placeholder="Search by folder name..." />
+            <div id="folder-list"></div>
+          </section>
+        </div>
+      </article>
+
+      <article class="tab-pane" data-pane="activity">
+        <h2>Activity log</h2>
+        <div class="inline-actions">
+          <select id="activity-category">
+            <option value="">All categories</option>
+            <option value="integrity">Integrity (modified)</option>
+            <option value="confidentiality">Confidentiality (access/viewed)</option>
+            <option value="availability">Availability (deleted)</option>
+          </select>
+          <select id="activity-sort">
+            <option value="timeline">Sort by timeline</option>
+            <option value="severity">Sort by severity</option>
+            <option value="action">Sort by action</option>
+          </select>
+          <button class="btn btn-ghost" id="refresh-activity-btn" type="button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Time</th><th>Category</th><th>Action</th><th>Severity</th><th>File</th></tr></thead>
+            <tbody id="activity-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="tab-pane" data-pane="connect">
+        <h2>Connect & test</h2>
+        <p class="cell-muted">Pick a device in the same network to register it for monitoring.</p>
+        <button class="btn btn-ghost" id="discover-btn" type="button">Discover devices</button>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>IP address</th><th>Hostname</th><th>Machine ID</th><th>Action</th></tr></thead>
+            <tbody id="discover-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="tab-pane" data-pane="settings">
+        <h2>Settings</h2>
+        <p class="cell-muted">Alert emails are sent for Windows security and file-integrity events.</p>
+        <button class="btn btn-ghost" id="request-delete-mfa-btn" type="button">Request MFA code for account deletion</button>
+        <form id="delete-account-form" class="inline-actions">
+          <input name="code" placeholder="Deletion MFA code" required />
+          <button class="btn danger" type="submit">Delete account</button>
+        </form>
+      </article>
+    </section>
+  </section>
+  {% endif %}
+</main>
+<script>
+window.__BOOT__ = {
+  user: {{ user|tojson }},
+  connected: {{ connected|tojson }},
+  folders: {{ folders|tojson }}
+}
+</script>
+<script src="/static/dashboard.js"></script>
+{% endblock %}

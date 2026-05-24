@@ -1,0 +1,106 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Connect &amp; test — MOJ Monitor{% endblock %}
+{% block content %}
+<div
+  id="connect-hub-root"
+  class="connect-hub"
+  data-allow="{{ 'true' if allow_browser_simulate else 'false' }}"
+  data-api-key="DEMO-KEY-CHANGE-ME"
+  data-origin="{{ public_origin }}"
+>
+  <header class="feature-page-head">
+    <div class="feature-page-icon" aria-hidden="true">&#128268;</div>
+    <h1>Connect &amp; test</h1>
+    <p class="feature-page-lead">
+      Run the real Windows agent on this computer, send a one-off test report from the browser, or point other PCs on your LAN at this server.
+      The agent always runs on each machine that should be monitored—it cannot be “installed” purely from this website onto remote PCs.
+    </p>
+  </header>
+
+  <div class="connect-tabs">
+    <input type="radio" name="connect-tab" id="ctab-local" class="connect-tab-input" checked />
+    <input type="radio" name="connect-tab" id="ctab-sim" class="connect-tab-input" />
+    <input type="radio" name="connect-tab" id="ctab-lan" class="connect-tab-input" />
+
+    <div class="connect-tab-labels" role="tablist" aria-label="Connection options">
+      <label id="lbl-ct-local" role="tab" for="ctab-local" class="connect-tab-label">This PC — real agent</label>
+      <label id="lbl-ct-sim" role="tab" for="ctab-sim" class="connect-tab-label">Browser quick test</label>
+      <label id="lbl-ct-lan" role="tab" for="ctab-lan" class="connect-tab-label">Network — other PCs</label>
+    </div>
+
+    <article class="connect-panel p-local" role="tabpanel" aria-labelledby="lbl-ct-local">
+      <h2 class="tool-panel-title">Run the agent on this Windows PC</h2>
+      <p class="tool-panel-desc">
+        This uses your project’s Python environment, collects <strong>real</strong> firewall / Defender / BitLocker / update signals (via PowerShell), and watches the
+        <code class="inline-code">agent/secure_docs</code> folder for file changes.
+      </p>
+      <ol class="steps-list">
+        <li>Double-click <code class="inline-code">start-moj-monitor.bat</code> in the project folder: one click opens the server on <code class="inline-code">0.0.0.0:8000</code>, the Windows agent, and your browser.</li>
+        <li>Open <a href="/dashboard">Live dashboard</a> and refresh after a few seconds—you should see this PC listed.</li>
+      </ol>
+      <p class="tool-panel-desc">
+        To test file monitoring, create or edit a file inside <code class="inline-code">agent\secure_docs</code> on this PC, wait for the next reporting interval, then check the dashboard or <a href="/features/file-integrity">File integrity</a>.
+      </p>
+      <div class="tool-actions">
+        <a class="btn btn-primary" href="/dashboard">Open dashboard</a>
+      </div>
+    </article>
+
+    <article class="connect-panel p-sim" role="tabpanel" aria-labelledby="lbl-ct-sim">
+      <h2 class="tool-panel-title">Send a sample report from this browser</h2>
+      <p class="tool-panel-desc">
+        This talks to <strong>this same server</strong> only. It does <strong>not</strong> read your PC like the real agent—it’s for checking risk scoring and the dashboard quickly.
+        The API key must match the server (default demo key below).
+      </p>
+      {% if not allow_browser_simulate %}
+      <p class="empty-hint">Browser simulation is turned off on the server (<code class="inline-code">MOJ_BROWSER_SIMULATE=0</code>).</p>
+      {% else %}
+      <div class="sim-form">
+        <label class="check-row"><input type="checkbox" id="sim-cb-fw" /> Firewall disabled (all profiles)</label>
+        <label class="check-row"><input type="checkbox" id="sim-cb-def" checked /> Defender real-time off</label>
+        <label class="check-row"><input type="checkbox" id="sim-cb-bl" /> BitLocker not on OS drive</label>
+        <label class="check-row"><input type="checkbox" id="sim-cb-wu" /> Windows Update older than 30 days</label>
+        <label class="check-row sim-row-inline">
+          <span>Fake file events (for FIM score)</span>
+          <input type="number" id="sim-fim-count" class="sim-num" min="0" max="10" value="0" />
+        </label>
+        <label class="field-label" for="sim-hostname">Display name</label>
+        <input type="text" id="sim-hostname" class="field-input" value="Browser test device" />
+        <div class="tool-actions" style="margin-top: 1rem;">
+          <button type="button" class="btn btn-primary" id="btn-send-sim">Send test report</button>
+          <a class="btn btn-ghost" href="/dashboard">Open dashboard</a>
+        </div>
+        <pre id="sim-result" class="sim-result-box" aria-live="polite"></pre>
+      </div>
+      {% endif %}
+    </article>
+
+    <article class="connect-panel p-lan" role="tabpanel" aria-labelledby="lbl-ct-lan">
+      <h2 class="tool-panel-title">Point other PCs at this server</h2>
+      <p class="tool-panel-desc">
+        On each Windows PC you want to monitor, run the same agent project (or copy the <code class="inline-code">agent</code> folder + venv). Set the server URL to this machine’s LAN address—not <code class="inline-code">127.0.0.1</code> (that always means “self”).
+      </p>
+      <p class="tool-panel-desc">
+        This browser reports the app URL as: <strong>{{ public_origin }}</strong>
+      </p>
+      <label class="field-label" for="lan-server-ip">This server’s IPv4 on the LAN (example: 192.168.1.50)</label>
+      <input type="text" id="lan-server-ip" class="field-input" placeholder="192.168.x.x" autocomplete="off" />
+      <p class="tool-panel-desc muted-sm">Then copy the lines below into each remote PC before starting the agent.</p>
+      <h3 class="tool-panel-title" style="margin-top: 1rem;">Command Prompt (remote PC)</h3>
+      <pre id="lan-cmd-snippet" class="snippet-box">set MOJ_SERVER_URL=http://YOUR_LAN_IP:8000
+set MOJ_API_KEY=DEMO-KEY-CHANGE-ME
+REM Then: activate venv, cd agent, python agent.py</pre>
+      <h3 class="tool-panel-title" style="margin-top: 1rem;">PowerShell (remote PC)</h3>
+      <pre id="lan-ps-snippet" class="snippet-box">$env:MOJ_SERVER_URL = "http://YOUR_LAN_IP:8000"
+$env:MOJ_API_KEY = "DEMO-KEY-CHANGE-ME"
+# Run agent: cd to project\agent; ..\.venv\Scripts\python.exe agent.py</pre>
+      <p class="tool-panel-desc muted-sm">
+        On the <strong>server PC</strong>, run <code class="inline-code">start-moj-monitor.bat</code> (it already listens on all interfaces) and allow TCP port <strong>8000</strong> in Windows Defender Firewall so other machines can reach it.
+      </p>
+    </article>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/connect-hub.js" defer></script>
+{% endblock %}

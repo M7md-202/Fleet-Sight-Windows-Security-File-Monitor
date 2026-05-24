@@ -1,0 +1,42 @@
+{% if devices %}
+<section class="feature-table-section" aria-label="Per-device status">
+  <h2 class="tool-panel-title">Devices (latest report)</h2>
+  <div class="table-wrap">
+    <table class="data data-compact">
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th class="{% if posture_key == 'firewall' %}th-focus{% endif %}">Firewall</th>
+          <th class="{% if posture_key == 'defender' %}th-focus{% endif %}">Defender</th>
+          <th class="{% if posture_key == 'bitlocker' %}th-focus{% endif %}">BitLocker</th>
+          <th class="{% if posture_key == 'windows_update' %}th-focus{% endif %}">Updates</th>
+          <th>Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in devices %}
+        <tr>
+          <td>
+            <strong>{{ d.display_name or d.hostname }}</strong>
+            <div class="cell-muted">{{ d.device_id or d.machine_id }}</div>
+          </td>
+          <td class="{% if posture_key == 'firewall' %}td-focus{% endif %}">
+            <span class="posture-pill {{ d.posture.firewall }}">{{ d.posture.firewall }}</span>
+          </td>
+          <td class="{% if posture_key == 'defender' %}td-focus{% endif %}">
+            <span class="posture-pill {{ d.posture.defender }}">{{ d.posture.defender }}</span>
+          </td>
+          <td class="{% if posture_key == 'bitlocker' %}td-focus{% endif %}">
+            <span class="posture-pill {{ d.posture.bitlocker }}">{{ d.posture.bitlocker }}</span>
+          </td>
+          <td class="{% if posture_key == 'windows_update' %}td-focus{% endif %}">
+            <span class="posture-pill {{ d.posture.windows_update }}">{{ d.posture.windows_update }}</span>
+          </td>
+          <td><span class="risk-pill {% if d.risk_score >= 60 %}high{% elif d.risk_score >= 30 %}med{% else %}low{% endif %}">{{ d.risk_score }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}

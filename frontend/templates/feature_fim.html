@@ -1,0 +1,151 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}File integrity — MOJ Monitor{% endblock %}
+{% block extra_head %}
+{{ super() }}
+<script type="application/json" id="moj-fim-policy-embedded">{{ fim_policy_embed_json | safe }}</script>
+{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#128196;</div>
+  <h1>File &amp; folder integrity</h1>
+  <p class="feature-page-lead">
+    Administrators tune <strong>ignored extensions</strong> here while device folder selections are managed below. Windows agents pull policy updates on each check-in without redeploying.
+    Events are tagged with <strong>severity</strong> (for example executables and <code class="inline-code">.env</code> are high; plain text is informational).
+  </p>
+</header>
+
+<section class="tool-panel" aria-labelledby="fim-device-filter-h">
+  <h2 id="fim-device-filter-h" class="tool-panel-title">Select PC</h2>
+  <div class="tool-actions">
+    <select id="fim-device-select" class="settings-select">
+      <option value="">All devices</option>
+      {% for d in registered_devices %}
+      <option value="{{ d.device_id }}">{{ d.display_name or d.hostname }} ({{ d.device_id }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="tool-actions" style="margin-top:.75rem;">
+    <input id="fim-device-folder-path" class="field-input" type="text" placeholder="C:\New\Folder\Path" />
+    <button type="button" class="btn btn-primary" id="fim-device-folder-add">Add path</button>
+  </div>
+  <p id="fim-device-folder-status" class="fim-policy-status" aria-live="polite"></p>
+  <div id="fim-device-watchlist" class="device-watchlist" style="margin-top:.75rem;">
+    <p class="tool-panel-desc muted-sm">Choose a device to view only that PC's watched folders.</p>
+  </div>
+</section>
+
+<section class="tool-panel" aria-labelledby="fim-policy-h">
+  <h2 id="fim-policy-h" class="tool-panel-title">Fleet FIM policy</h2>
+  <p class="tool-panel-desc">Set noise filters for FIM processing. Device-specific folders are managed in the section below.</p>
+  <label class="field-label" for="fim-policy-ignore">Ignored extensions (noise)</label>
+  <p class="tool-panel-desc muted-sm">Matched against the relative path; excluded from agent reports and from risk scoring.</p>
+  <textarea id="fim-policy-ignore" class="field-textarea" rows="3" placeholder=".tmp&#10;.log">{{ fim_policy.ignore_extensions | join('\n') }}</textarea>
+  {% if fim_policy_write_key_required %}
+  <p id="fim-policy-key-hint" class="tool-panel-desc">Saving requires the server <code class="inline-code">MOJ_FIM_POLICY_WRITE_KEY</code> value.</p>
+  <label class="field-label" for="fim-policy-write-key">Policy write key</label>
+  <input type="password" id="fim-policy-write-key" class="field-input" autocomplete="off" />
+  {% else %}
+  <p id="fim-policy-key-hint" class="tool-panel-desc muted-sm" style="display:none;">Policy writes are open (set <code class="inline-code">MOJ_FIM_POLICY_WRITE_KEY</code> to require a header).</p>
+  {% endif %}
+  <div class="tool-actions" style="margin-top: 1rem;">
+    <button type="button" class="btn btn-primary" id="fim-policy-save">Save policy</button>
+    <a class="btn btn-ghost" href="/dashboard">Open dashboard</a>
+  </div>
+  <p id="fim-policy-status" class="fim-policy-status" aria-live="polite"></p>
+</section>
+
+<section class="tool-panel" aria-labelledby="fim-manage-h">
+  <h2 id="fim-manage-h" class="tool-panel-title">Submit monitored folders</h2>
+  <p class="tool-panel-desc">Preview files by name, submit folder to monitored list, then rename or delete entries later.</p>
+  <div class="folder-manage-grid">
+    <div>
+      <label class="field-label" for="folder-display-name">Folder display name</label>
+      <input id="folder-display-name" class="field-input" type="text" placeholder="Finance Restricted" />
+      <label class="field-label" for="folder-path-input">Folder path</label>
+      <input id="folder-path-input" class="field-input" type="text" placeholder="C:\Users\...\SecureFolder" />
+      <div class="tool-actions" style="margin-top: .65rem;">
+        <button type="button" class="btn btn-ghost" id="folder-preview-btn">Preview files</button>
+        <button type="button" class="btn btn-primary" id="folder-submit-btn">Submit folder</button>
+      </div>
+      <h4 class="tool-panel-title" style="margin-top: .85rem;">Files in folder</h4>
+      <ul id="folder-preview-list" class="compact"></ul>
+    </div>
+    <div>
+      <label class="field-label" for="folder-search-input">Search folders</label>
+      <input id="folder-search-input" class="field-input" type="text" placeholder="Search by folder name..." />
+      <div id="folder-managed-list"></div>
+    </div>
+  </div>
+  <p id="folder-manage-status" class="fim-policy-status"></p>
+</section>
+
+<section class="tool-panel" aria-labelledby="fim-check-h">
+  <h2 id="fim-check-h" class="tool-panel-title">Review checklist</h2>
+  <div class="checklist" data-checklist="moj-fim">
+    <label class="check-row"><input type="checkbox" data-check-id="paths" /> Watched paths are documented in your CMDB</label>
+    <label class="check-row"><input type="checkbox" data-check-id="acl" /> ACLs on sensitive folders were audited</label>
+    <label class="check-row"><input type="checkbox" data-check-id="alert" /> Unexpected events below were triaged</label>
+  </div>
+</section>
+
+{% if fleet_summary.device_count == 0 %}
+<p class="empty-hint">No reporting devices yet—file events will show here after agents run.</p>
+{% elif recent_fim %}
+<section class="feature-table-section" aria-label="Recent file events" data-fim-filter-root>
+  <h2 class="tool-panel-title">Recent file events (fleet)</h2>
+  <div class="fim-filter-bar" role="group" aria-label="Hide rows">
+    <span class="fim-filter-label">Hide:</span>
+    <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-tmp" checked /> .tmp</label>
+    <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-log" checked /> .log</label>
+    <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-info" /> info severity</label>
+    <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-noise" checked /> server-tagged noise</label>
+  </div>
+  <div class="table-wrap">
+    <table class="data data-compact">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Device</th>
+          <th>Severity</th>
+          <th>Event</th>
+          <th>Path</th>
+          <th>Hash</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recent_fim %}
+        <tr
+          data-fim-filter-row
+          data-machine-id="{{ row.machine_id }}"
+          data-fim-path="{{ row.path | lower }}"
+          data-severity="{{ row.severity | default('info') }}"
+          data-noise="{{ '1' if row.noise else '0' }}"
+        >
+          <td class="cell-muted"><time class="moj-ts" data-utc="{{ row.received_at_iso or (row.received_at.isoformat() + 'Z') }}">{{ row.received_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
+          <td><strong>{{ row.hostname }}</strong></td>
+          <td><span class="sev-pill sev-{{ row.severity | default('info') }}">{{ row.severity | default('info') }}</span></td>
+          <td><span class="fim-ev">{{ row.event }}</span></td>
+          <td><code class="fim-path">{{ row.path }}</code></td>
+          <td class="cell-muted">{% if row.sha256 %}{{ row.sha256[:16] }}…{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<p class="empty-hint">Devices are reporting, but no file changes were captured in the latest batches. Add or edit files in a watched folder on an agent PC to test.</p>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__MOJ_REGISTERED_DEVICES__ = {{ registered_devices | tojson }};
+</script>
+<script src="/static/feature-tools.js" defer></script>
+<script src="/static/fim-policy.js" defer></script>
+<script src="/static/fim-device-folders.js" defer></script>
+<script src="/static/fim-filters.js" defer></script>
+<script src="/static/folder-manager.js" defer></script>
+<script src="/static/time-format.js" defer></script>
+{% endblock %}

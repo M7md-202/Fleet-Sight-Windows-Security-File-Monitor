@@ -1,0 +1,35 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Microsoft Defender — MOJ Monitor{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#128274;</div>
+  <h1>Microsoft Defender</h1>
+  <p class="feature-page-lead">We check whether real-time protection is on. If it is off, the device risk jumps and the dashboard calls it out for your team.</p>
+</header>
+
+<section class="tool-panel" aria-labelledby="def-actions-h">
+  <h2 id="def-actions-h" class="tool-panel-title">Use this page</h2>
+  <p class="tool-panel-desc">Open Windows Security on this PC to review virus &amp; threat protection and real-time scanning.</p>
+  <div class="tool-actions">
+    <a class="btn btn-primary" href="ms-settings:windowsdefender">Open Windows Security</a>
+    <a class="btn btn-ghost" href="windowsdefender://threat">Defender threat view (app)</a>
+  </div>
+</section>
+
+<section class="tool-panel" aria-labelledby="def-check-h">
+  <h2 id="def-check-h" class="tool-panel-title">Local remediation checklist</h2>
+  <p class="tool-panel-desc">Saved only in this browser.</p>
+  <div class="checklist" data-checklist="moj-def">
+    <label class="check-row"><input type="checkbox" data-check-id="rt-on" /> Real-time protection is enabled</label>
+    <label class="check-row"><input type="checkbox" data-check-id="quick-scan" /> A quick scan completed successfully</label>
+    <label class="check-row"><input type="checkbox" data-check-id="exclusions" /> Exclusions match policy (no risky broad paths)</label>
+  </div>
+</section>
+
+{% include "_posture_counts.html" %}
+{% include "_devices_posture_table.html" %}
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/feature-tools.js" defer></script>
+{% endblock %}

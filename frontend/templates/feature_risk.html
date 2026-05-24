@@ -1,0 +1,65 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Risk scoring — MOJ Monitor{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#9889;</div>
+  <h1>Risk scoring &amp; alerts</h1>
+  <p class="feature-page-lead">Posture gaps and file activity combine into a 0–100 score per device (capped). Alerts explain what was detected and what to do next. Use the playground below to see how signals add up—this does not change real devices.</p>
+</header>
+
+<section class="tool-panel" aria-labelledby="risk-fleet-h">
+  <h2 id="risk-fleet-h" class="tool-panel-title">Fleet risk mix</h2>
+  {% if fleet_summary.device_count == 0 %}
+  <p class="empty-hint">No devices yet. When agents report, high / medium / lower counts appear here.</p>
+  {% else %}
+  <div class="fleet-counts-grid">
+    <div class="fc-item"><span class="fc-num">{{ stats.high }}</span><span class="fc-lbl">High (60+)</span></div>
+    <div class="fc-item"><span class="fc-num">{{ stats.med }}</span><span class="fc-lbl">Medium (30–59)</span></div>
+    <div class="fc-item"><span class="fc-num">{{ stats.low }}</span><span class="fc-lbl">Lower (&lt;30)</span></div>
+    <div class="fc-item"><span class="fc-num">{{ fleet_summary.device_count }}</span><span class="fc-lbl">Devices</span></div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="tool-panel" aria-labelledby="risk-sim-h">
+  <h2 id="risk-sim-h" class="tool-panel-title">Score playground</h2>
+  <p class="tool-panel-desc">Toggle example problems. Values match the current server policy (educational only).</p>
+  <div class="risk-sim" id="risk-sim"
+       data-fw="{{ w_firewall }}"
+       data-def="{{ w_defender }}"
+       data-bl="{{ w_bitlocker }}"
+       data-wu="{{ w_windows_update }}"
+       data-fim-base="{{ w_fim_base }}"
+       data-fim-extra="{{ w_fim_extra }}"
+       data-fim-cap="{{ w_fim_cap }}">
+    <label class="sim-row"><input type="checkbox" id="sim-fw" /> Firewall off (all profiles)</label>
+    <label class="sim-row"><input type="checkbox" id="sim-def" /> Defender real-time off</label>
+    <label class="sim-row"><input type="checkbox" id="sim-bl" /> BitLocker not protecting OS drive</label>
+    <label class="sim-row"><input type="checkbox" id="sim-wu" /> Updates older than 30 days</label>
+    <label class="sim-row sim-row-inline">
+      <span>File events in batch</span>
+      <input type="number" id="sim-fim-n" min="0" max="20" value="0" class="sim-num" />
+    </label>
+    <div class="sim-result" aria-live="polite">
+      <span class="sim-label">Estimated score</span>
+      <strong class="sim-score" id="sim-score-out">0</strong>
+      <span class="cell-muted">/ 100</span>
+    </div>
+  </div>
+</section>
+
+<section class="tool-panel muted-panel" aria-labelledby="risk-weights-h">
+  <h2 id="risk-weights-h" class="tool-panel-title">Current weights</h2>
+  <ul class="weight-list">
+    <li>Firewall disabled: <strong>{{ w_firewall }}</strong></li>
+    <li>Defender real-time off: <strong>{{ w_defender }}</strong></li>
+    <li>BitLocker off: <strong>{{ w_bitlocker }}</strong></li>
+    <li>Updates stale (&gt;30d): <strong>{{ w_windows_update }}</strong></li>
+    <li>File activity: <strong>{{ w_fim_base }}</strong> + up to <strong>{{ w_fim_cap }}</strong> extra</li>
+  </ul>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/risk-sim.js" defer></script>
+{% endblock %}

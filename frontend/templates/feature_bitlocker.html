@@ -1,0 +1,34 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}BitLocker — MOJ Monitor{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#128190;</div>
+  <h1>BitLocker</h1>
+  <p class="feature-page-lead">We report whether the system drive looks protected. That supports “encryption at rest” expectations for laptops and desktops.</p>
+</header>
+
+<section class="tool-panel" aria-labelledby="bl-actions-h">
+  <h2 id="bl-actions-h" class="tool-panel-title">Use this page</h2>
+  <p class="tool-panel-desc">Device encryption settings apply to this PC. Remote devices must be fixed at the device or via your management tool.</p>
+  <div class="tool-actions">
+    <a class="btn btn-primary" href="ms-settings:deviceencryption">Open Device encryption</a>
+    <a class="btn btn-ghost" href="https://support.microsoft.com/windows/turn-on-device-encryption-0c677e7f-2929-461c-99da-25f3d0c97652" target="_blank" rel="noopener">BitLocker help</a>
+  </div>
+</section>
+
+<section class="tool-panel" aria-labelledby="bl-check-h">
+  <h2 id="bl-check-h" class="tool-panel-title">Local remediation checklist</h2>
+  <div class="checklist" data-checklist="moj-bl">
+    <label class="check-row"><input type="checkbox" data-check-id="os-on" /> OS volume encryption is On</label>
+    <label class="check-row"><input type="checkbox" data-check-id="recovery" /> Recovery key is escrowed per policy</label>
+    <label class="check-row"><input type="checkbox" data-check-id="tpm" /> TPM / hardware requirements verified</label>
+  </div>
+</section>
+
+{% include "_posture_counts.html" %}
+{% include "_devices_posture_table.html" %}
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/feature-tools.js" defer></script>
+{% endblock %}

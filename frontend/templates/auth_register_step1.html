@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Create your account</h1>
+    <p class="tool-panel-desc">Choose a username and password. Next you will enter your email and verify it with a code sent to that address. Only one account can exist; to replace it you must delete the current account first.</p>
+    {% if error %}
+    <p class="fim-policy-status is-error">{{ error }}</p>
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/register/step1">
+      <label class="field-label" for="username">Username</label>
+      <input id="username" name="username" class="field-input" type="text" autocomplete="username" required minlength="3" maxlength="64" placeholder="e.g. jane_ops" />
+      <label class="field-label" for="password">Password</label>
+      <input id="password" name="password" class="field-input" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
+      <button class="btn btn-primary" type="submit">Continue</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Welcome — MOJ Monitor{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <span class="hero-badge">Windows monitoring</span>
+  <h1>Welcome to MOJ Monitor</h1>
+  <p class="lead lead-left">
+    This console helps you understand security posture and sensitive file activity across Windows PCs.
+    Each item in the sidebar is its own workspace: read what we check, take local actions (like opening Windows settings),
+    and see a live snapshot from machines that are already reporting.
+  </p>
+  <div class="hero-actions hero-actions-left">
+    <a class="btn btn-primary" href="/dashboard">Open live dashboard</a>
+    <a class="btn btn-ghost" href="/features/connect">Connect &amp; test this PC</a>
+    <a class="btn btn-ghost" href="/features/change-log">Activity log</a>
+    <a class="btn btn-ghost" href="/features/security-monitor">Explore security monitor</a>
+  </div>
+</div>
+
+{% if fleet_summary.device_count > 0 %}
+<section class="home-fleet-strip" aria-label="Fleet snapshot">
+  <h2 class="section-title section-title-sm">Fleet snapshot</h2>
+  <p class="section-intro section-intro-tight">{{ fleet_summary.device_count }} device(s) reporting. Open a feature page for details.</p>
+  <div class="mini-stats">
+    <div class="mini-stat"><span class="mini-stat-val ok">{{ fleet_summary.firewall.ok }}</span><span class="mini-stat-lbl">Firewall OK</span></div>
+    <div class="mini-stat"><span class="mini-stat-val ok">{{ fleet_summary.defender.ok }}</span><span class="mini-stat-lbl">Defender OK</span></div>
+    <div class="mini-stat"><span class="mini-stat-val ok">{{ fleet_summary.bitlocker.ok }}</span><span class="mini-stat-lbl">BitLocker OK</span></div>
+    <div class="mini-stat"><span class="mini-stat-val ok">{{ fleet_summary.windows_update.ok }}</span><span class="mini-stat-lbl">Updates OK</span></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="home-how" id="how-it-works">
+  <h2 class="section-title">How it works</h2>
+  <p class="section-intro">Three steps—no jargon.</p>
+  <div class="flow">
+    <div class="flow-step">
+      <span>01</span>
+      <h4>Agents on PCs</h4>
+      <p>Lightweight software on each Windows machine checks settings and watches folders you define.</p>
+    </div>
+    <div class="flow-step">
+      <span>02</span>
+      <h4>Central history</h4>
+      <p>Reports are stored so you can compare devices and see what changed over time.</p>
+    </div>
+    <div class="flow-step">
+      <span>03</span>
+      <h4>You work here</h4>
+      <p>Use each feature page for guidance and shortcuts, then the dashboard for the full picture.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

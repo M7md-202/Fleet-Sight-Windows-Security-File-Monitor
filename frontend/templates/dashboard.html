@@ -1,0 +1,185 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Live dashboard — MOJ Monitor{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Live dashboard</h1>
+    <p>
+      Latest status for each monitored device, sorted by risk. Refresh the page to see new data after agents report in.
+    </p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Devices</div>
+      <div class="value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card high">
+      <div class="label">High risk (60+)</div>
+      <div class="value">{{ stats.high }}</div>
+    </div>
+    <div class="stat-card med">
+      <div class="label">Medium (30–59)</div>
+      <div class="value">{{ stats.med }}</div>
+    </div>
+    <div class="stat-card low">
+      <div class="label">Lower (&lt;30)</div>
+      <div class="value">{{ stats.low }}</div>
+    </div>
+  </div>
+
+  <section class="tool-panel" id="device-status-panel">
+    <h2 class="tool-panel-title">Connected employee devices</h2>
+    {% if registered_devices %}
+    <div class="table-wrap">
+      <table class="data" id="device-status-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Device</th>
+            <th>User</th>
+            <th>Platform</th>
+            <th>Last seen</th>
+            <th>Last IP</th>
+          </tr>
+        </thead>
+        <tbody id="device-status-body">
+          {% for d in registered_devices %}
+          <tr>
+            <td><span class="risk-pill {{ 'low' if d.status == 'online' else 'med' }}">{{ d.status }}</span></td>
+            <td>
+              <strong class="device-name">{{ d.display_name or d.hostname }}</strong>
+              <div class="cell-muted">{{ d.device_id }}</div>
+              <div style="margin-top:.45rem;">
+                <button type="button" class="btn btn-ghost btn-device-rename" data-device-id="{{ d.device_id }}">
+                  Rename
+                </button>
+                <button type="button" class="btn btn-ghost btn-device-remove" data-device-id="{{ d.device_id }}">
+                  Disconnect
+                </button>
+              </div>
+            </td>
+            <td>{{ d.username or '—' }}</td>
+            <td>{{ d.platform }}</td>
+            <td><time class="moj-ts" data-utc="{{ d.last_seen_at or '' }}">{{ (d.last_seen_at or '').replace('T', ' ') }}</time></td>
+            <td>{{ d.last_ip or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-hint" id="device-status-empty">No registered endpoint agents yet.</p>
+    {% endif %}
+  </section>
+
+  {% if devices %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Risk</th>
+          <th>Device</th>
+          <th>Posture</th>
+          <th>Last seen</th>
+          <th>File activity</th>
+          <th>Alerts &amp; actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in devices %}
+        {% set pill = "low" %}
+        {% if d.risk_score >= 60 %}{% set pill = "high" %}
+        {% elif d.risk_score >= 30 %}{% set pill = "med" %}
+        {% endif %}
+        <tr>
+          <td><span class="risk-pill {{ pill }}">{{ d.risk_score }} / 100</span></td>
+          <td>
+            <strong class="device-name">{{ d.display_name or d.hostname }}</strong>
+            <div class="cell-muted">Device ID: {{ d.device_id or d.machine_id }}</div>
+            <div class="cell-muted">User: {{ d.username }}</div>
+            <div style="margin-top:.45rem;">
+              <button type="button" class="btn btn-ghost btn-device-rename" data-device-id="{{ d.machine_id }}">
+                Rename
+              </button>
+              <button type="button" class="btn btn-ghost btn-device-remove" data-device-id="{{ d.machine_id }}">
+                Remove device + logs
+              </button>
+            </div>
+          </td>
+          <td>
+            <div class="posture-row" role="group" aria-label="Security posture">
+              <span class="posture-pill {{ d.posture.firewall }}" title="Firewall all profiles">FW</span>
+              <span class="posture-pill {{ d.posture.defender }}" title="Defender real-time">AV</span>
+              <span class="posture-pill {{ d.posture.bitlocker }}" title="BitLocker system drive">BL</span>
+              <span class="posture-pill {{ d.posture.windows_update }}" title="Windows Update freshness">WU</span>
+            </div>
+            <div class="cell-muted posture-legend">OK / issue / unknown</div>
+          </td>
+          <td class="cell-muted"><time class="moj-ts" data-utc="{{ d.received_at_iso or '' }}">{{ d.received_at.strftime('%Y-%m-%d %H:%M:%S') if d.received_at else '—' }}</time></td>
+          <td>
+            {% if d.document_logs %}
+            <div data-fim-filter-root class="fim-dash-cell">
+              <div class="fim-filter-bar fim-filter-bar-compact" role="group" aria-label="Hide file events">
+                <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-tmp" checked /> .tmp</label>
+                <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-log" checked /> .log</label>
+                <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-info" /> info</label>
+                <label class="check-row fim-filter-inline"><input type="checkbox" class="fim-filter-hide-noise" checked /> noise</label>
+              </div>
+              <ul class="fim-list">
+              {% for ev in d.document_logs %}
+              <li
+                data-fim-filter-row
+                data-fim-path="{{ ev.path | lower }}"
+                data-severity="{{ ev.severity | default('info') }}"
+                data-noise="{{ '1' if ev.noise else '0' }}"
+              >
+                <span class="sev-pill sev-{{ ev.severity | default('info') }}">{{ ev.severity | default('info') }}</span>
+                <span class="fim-ev">{{ ev.event }}</span>
+                <code class="fim-path">{{ ev.path }}</code>
+                {% if ev.sha256 %}<span class="cell-muted hash-snip" title="{{ ev.sha256 }}">sha256 {{ ev.sha256[:12] }}…</span>{% endif %}
+              </li>
+              {% endfor %}
+              </ul>
+            </div>
+            {% else %}
+            <span class="cell-muted">No file changes in the last report</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if d.alerts_detail %}
+            <ul class="alert-list">
+              {% for a in d.alerts_detail %}
+              <li class="alert-item sev-{{ a.severity }}">
+                <span class="alert-sev">{{ a.severity }}</span>
+                <div class="alert-msg">{{ a.message }}</div>
+                <div class="alert-action"><strong>Action:</strong> {{ a.recommended_action }}</div>
+              </li>
+              {% endfor %}
+            </ul>
+            {% elif d.recommendations %}
+            <ul class="compact">
+              {% for rec in d.recommendations %}
+              <li>{{ rec }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <span class="cell-muted">No open items</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="table-wrap empty-state">
+    <strong>No devices yet</strong>
+    When the monitoring agent is running on your Windows PCs, their status will appear here automatically. If you just started, wait for the next report and refresh.
+  </div>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/fim-filters.js" defer></script>
+<script src="/static/time-format.js" defer></script>
+<script src="/static/dashboard.js" defer></script>
+{% endblock %}

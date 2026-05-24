@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Verify email — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Your email</h1>
+    <p class="tool-panel-desc">We will send a one-time verification code to this address.</p>
+    {% if error == "invalid_email" %}
+    <p class="fim-policy-status is-error">Please enter a valid email address.</p>
+    {% elif error == "smtp" %}
+    <p class="fim-policy-status is-error">The server could not send email. For Gmail use a 16-character <strong>App password</strong> (not your normal password), ensure <code>MOJ_SMTP_USER</code> matches <code>MOJ_SMTP_FROM</code>, and check <code>backend/.env</code>. If you see <code>CERTIFICATE_VERIFY_FAILED</code> or Basic Constraints errors on Windows, set <code>MOJ_SMTP_INSECURE_TLS=1</code> in <code>backend/.env</code> for local use only, or turn off antivirus &ldquo;HTTPS scanning&rdquo; for SMTP. Then try again.</p>
+    {% if smtp_detail %}
+    <pre class="smtp-detail" style="white-space:pre-wrap;word-break:break-word;font-size:0.85rem;margin-top:0.75rem;padding:0.75rem;background:rgba(0,0,0,0.35);border-radius:8px;border:1px solid rgba(255,100,100,0.35);">{{ smtp_detail }}</pre>
+    {% endif %}
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/register/email">
+      <label class="field-label" for="email">Email</label>
+      <input id="email" name="email" class="field-input" type="email" autocomplete="email" required placeholder="you@example.com" />
+      <button class="btn btn-primary" type="submit">Send verification code</button>
+    </form>
+    <p class="tool-panel-desc muted-sm"><a href="/auth/register">Back</a></p>
+  </section>
+</main>
+{% endblock %}

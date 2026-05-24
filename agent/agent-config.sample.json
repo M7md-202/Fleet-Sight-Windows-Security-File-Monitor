@@ -1,0 +1,19 @@
+{
+  "server_url": "http://127.0.0.1:8000",
+  "device_id": "",
+  "watched_folders": [
+    "C:\\Users\\Public\\Documents"
+  ],
+  "polling_interval_sec": 10,
+  "heartbeat_interval_sec": 30,
+  "config_poll_interval_sec": 20,
+  "verify_tls": false,
+  "auth": {
+    "api_key": "",
+    "device_token": ""
+  },
+  "queue_file": "queue/pending_events.jsonl",
+  "hash_max_bytes": 2097152,
+  "security_event_limit": 8,
+  "defender_check_interval_sec": 15
+}

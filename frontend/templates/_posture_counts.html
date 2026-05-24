@@ -1,0 +1,13 @@
+{% if fleet_summary.device_count == 0 %}
+<p class="empty-hint">No devices are reporting yet. When agents connect, counts will appear here.</p>
+{% else %}
+{% set fc = fleet_summary[posture_key] %}
+<section class="fleet-counts" aria-label="Fleet status for this check">
+  <div class="fleet-counts-grid">
+    <div class="fc-item"><span class="fc-num ok">{{ fc.ok }}</span><span class="fc-lbl">OK</span></div>
+    <div class="fc-item"><span class="fc-num warn">{{ fc.warn }}</span><span class="fc-lbl">Needs attention</span></div>
+    <div class="fc-item"><span class="fc-num unknown">{{ fc.unknown }}</span><span class="fc-lbl">Unknown</span></div>
+    <div class="fc-item"><span class="fc-num">{{ fc.total }}</span><span class="fc-lbl">Total devices</span></div>
+  </div>
+</section>
+{% endif %}

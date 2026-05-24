@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign in — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Sign in</h1>
+    {% if registered == "1" %}
+    <p class="fim-policy-status">Registration complete. Sign in with your username and password; we will email you an MFA code.</p>
+    {% endif %}
+    {% if msg == "password_reset" %}
+    <p class="fim-policy-status">Your password was updated. Sign in with your new password.</p>
+    {% endif %}
+    {% if msg == "account_exists" %}
+    <p class="fim-policy-status">An account already exists. Sign in below, or delete that account in Settings before registering again.</p>
+    {% endif %}
+    {% if error == "credentials" %}
+    <p class="fim-policy-status is-error">Incorrect username or password.</p>
+    {% elif error == "session" %}
+    <p class="fim-policy-status is-error">Your sign-in session expired. Start again.</p>
+    {% elif error == "smtp" %}
+    <p class="fim-policy-status is-error">Could not send the MFA email. Check Gmail app password and <code>backend/.env</code> SMTP settings, and see the server window for details.</p>
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/login/start">
+      <label class="field-label" for="username">Username</label>
+      <input id="username" name="username" class="field-input" type="text" autocomplete="username" required />
+      <label class="field-label" for="password">Password</label>
+      <input id="password" name="password" class="field-input" type="password" autocomplete="current-password" required />
+      <button class="btn btn-primary" type="submit">Continue</button>
+    </form>
+    <p class="tool-panel-desc muted-sm"><a href="/auth/forgot">Forgot password</a></p>
+  </section>
+</main>
+{% endblock %}

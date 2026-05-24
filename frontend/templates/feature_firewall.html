@@ -1,0 +1,35 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Windows Firewall — MOJ Monitor{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#128737;</div>
+  <h1>Windows Firewall</h1>
+  <p class="feature-page-lead">We verify that the firewall is enabled on every network profile (Domain, Private, Public). Gaps increase device risk and show remediation hints on the dashboard.</p>
+</header>
+
+<section class="tool-panel" aria-labelledby="fw-actions-h">
+  <h2 id="fw-actions-h" class="tool-panel-title">Use this page</h2>
+  <p class="tool-panel-desc">Open Windows Firewall settings on <strong>this PC</strong> (the machine where your browser is running). For remote PCs, use RMM or sign in at the device.</p>
+  <div class="tool-actions">
+    <a class="btn btn-primary" href="ms-settings:network-firewall">Open Firewall &amp; network protection</a>
+    <a class="btn btn-ghost" href="https://support.microsoft.com/windows/turn-windows-defender-firewall-on-or-off-ec0844f7-aebd-0583-f67d-421e302791f1" target="_blank" rel="noopener">Microsoft help</a>
+  </div>
+</section>
+
+<section class="tool-panel" aria-labelledby="fw-check-h">
+  <h2 id="fw-check-h" class="tool-panel-title">Local remediation checklist</h2>
+  <p class="tool-panel-desc">Check items as you fix them. Your browser saves progress on this computer only.</p>
+  <div class="checklist" data-checklist="moj-fw">
+    <label class="check-row"><input type="checkbox" data-check-id="profiles-on" /> All firewall profiles are turned on</label>
+    <label class="check-row"><input type="checkbox" data-check-id="rules-reviewed" /> Unexpected “allow” rules were reviewed</label>
+    <label class="check-row"><input type="checkbox" data-check-id="gpo" /> Group Policy / Intune policy matches your standard</label>
+  </div>
+</section>
+
+{% include "_posture_counts.html" %}
+{% include "_devices_posture_table.html" %}
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/feature-tools.js" defer></script>
+{% endblock %}

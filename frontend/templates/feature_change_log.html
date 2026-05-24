@@ -1,0 +1,176 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Activity log — MOJ Monitor{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#128340;</div>
+  <h1>Activity log</h1>
+  <p class="feature-page-lead">
+    Two timelines: <strong>File monitoring</strong> (every file under your watched folders—including a full inventory scan, plus edits with timestamps and checksums when available)
+    and <strong>Device security</strong> (past check-ins where firewall, Defender, BitLocker, updates, or overall risk looked problematic).
+    Desktop toasts turn on automatically when your browser allows; if not, use the button below.
+  </p>
+</header>
+
+<section class="tool-panel" aria-labelledby="clog-actions-h">
+  <h2 id="clog-actions-h" class="tool-panel-title">Desktop notifications</h2>
+  <p class="tool-panel-desc">
+    The app requests permission when you open this page. High-risk <strong>file</strong> or <strong>security</strong> events can show a Windows notification while a tab stays open.
+  </p>
+  <div class="tool-actions">
+    <button type="button" class="btn btn-ghost" id="btn-fim-desktop-notify">Request notification permission again</button>
+  </div>
+  <p id="clog-notify-status" class="fim-policy-status" aria-live="polite"></p>
+</section>
+
+<section class="tool-panel" aria-labelledby="clog-sort-h">
+  <h2 id="clog-sort-h" class="tool-panel-title">Sorting</h2>
+  <div class="tool-actions">
+    <label class="field-label" for="alog-sort-by">Sort by</label>
+    <select id="alog-sort-by" class="settings-select">
+      <option value="timeline">Timeline (newest first)</option>
+      <option value="severity">Severity</option>
+      <option value="action">Action</option>
+    </select>
+  </div>
+</section>
+
+<div class="connect-tabs activity-log-tabs">
+  <input type="radio" name="alog-tab" id="alog-files" class="connect-tab-input" checked />
+  <input type="radio" name="alog-tab" id="alog-sec" class="connect-tab-input" />
+
+  <div class="connect-tab-labels" role="tablist" aria-label="Log type">
+    <label role="tab" for="alog-files" class="connect-tab-label">File monitoring</label>
+    <label role="tab" for="alog-sec" class="connect-tab-label">Device security</label>
+  </div>
+
+  <article class="connect-panel activity-panel p-files" role="tabpanel" aria-labelledby="alog-files">
+    <div class="tool-actions" style="margin-bottom: 1rem;">
+      <label class="field-label" for="clog-device-select">Select PC</label>
+      <select id="clog-device-select" class="settings-select">
+        <option value="">All devices</option>
+        {% for d in registered_devices %}
+        <option value="{{ d.device_id }}">{{ d.display_name or d.hostname }} ({{ d.device_id }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="tool-actions" style="margin-bottom: 1rem;">
+      <label class="check-row fim-filter-inline">
+        <input type="checkbox" id="clog-hide-noise" /> Hide policy-filtered noise (e.g. .tmp)
+      </label>
+    </div>
+    <div id="change-log-root" class="change-log-root" data-max-id="{{ timeline_max_id }}">
+      {% if timeline_events %}
+      <section class="timeline-section" aria-label="Modified integrity events">
+        <h2 class="tool-panel-title">Category 1: Modified / Integrity</h2>
+        <ul class="timeline" id="timeline-integrity-list">
+          {% for row in timeline_integrity %}
+          <li class="timeline-item sev-{{ row.severity }}{% if row.noise %} is-noise{% endif %}" data-event-id="{{ row.id }}" data-machine-id="{{ row.machine_id }}" data-severity="{{ row.severity }}" data-noise="{{ '1' if row.noise else '0' }}" data-category="integrity">
+            <div class="timeline-track"><span class="timeline-dot" aria-hidden="true"></span></div>
+            <div class="timeline-body">
+              <div class="timeline-meta">
+                <time class="timeline-time" datetime="{{ row.received_at_iso or (row.received_at.isoformat() + 'Z') }}">{{ row.received_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time>
+                <span class="timeline-risk risk-{{ row.severity }}{% if row.noise %} noise{% endif %}">{{ row.risk_label }}</span>
+              </div>
+              <div class="timeline-who"><strong>{{ row.hostname }}</strong><span class="cell-muted"> · {{ row.username }}</span><span class="timeline-ip">{{ row.client_ip }}</span><span class="cell-muted mono-snip">{{ row.machine_id }}</span></div>
+              <div class="timeline-change"><span class="fim-ev">{{ row.event }}</span><code class="fim-path">{{ row.path }}</code><p class="timeline-detail muted-sm">{{ row.change_summary }}</p>{% if row.sha256 %}<div class="cell-muted hash-snip">sha256 {{ row.sha256[:24] }}…</div>{% endif %}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if not timeline_integrity %}
+        <p class="empty-hint">No modified/integrity events yet for this selection.</p>
+        {% endif %}
+      </section>
+      <section class="timeline-section" aria-label="Confidentiality access events">
+        <h2 class="tool-panel-title">Category 2: Confidentiality / Access</h2>
+        <ul class="timeline" id="timeline-confidentiality-list">
+          {% for row in timeline_confidentiality %}
+          <li class="timeline-item sev-{{ row.severity }}{% if row.noise %} is-noise{% endif %}" data-event-id="{{ row.id }}" data-machine-id="{{ row.machine_id }}" data-severity="{{ row.severity }}" data-noise="{{ '1' if row.noise else '0' }}" data-category="confidentiality">
+            <div class="timeline-track"><span class="timeline-dot" aria-hidden="true"></span></div>
+            <div class="timeline-body">
+              <div class="timeline-meta"><time class="timeline-time" datetime="{{ row.received_at_iso or (row.received_at.isoformat() + 'Z') }}">{{ row.received_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time><span class="timeline-risk risk-{{ row.severity }}{% if row.noise %} noise{% endif %}">Access event</span></div>
+              <div class="timeline-who"><strong>{{ row.hostname }}</strong><span class="cell-muted"> · {{ row.username }}</span><span class="cell-muted mono-snip">{{ row.machine_id }}</span></div>
+              <div class="timeline-change"><code class="fim-path">{{ row.path }}</code></div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if not timeline_confidentiality %}
+        <p class="empty-hint">No confidentiality/access events yet for this selection.</p>
+        {% endif %}
+      </section>
+      <section class="timeline-section" aria-label="Deleted file events">
+        <h2 class="tool-panel-title">Category 3: Deleted</h2>
+        <ul class="timeline" id="timeline-deleted-list">
+          {% for row in timeline_deleted %}
+          <li class="timeline-item sev-{{ row.severity }}{% if row.noise %} is-noise{% endif %}" data-event-id="{{ row.id }}" data-machine-id="{{ row.machine_id }}" data-severity="{{ row.severity }}" data-noise="{{ '1' if row.noise else '0' }}" data-category="deleted">
+            <div class="timeline-track"><span class="timeline-dot" aria-hidden="true"></span></div>
+            <div class="timeline-body">
+              <div class="timeline-meta"><time class="timeline-time" datetime="{{ row.received_at_iso or (row.received_at.isoformat() + 'Z') }}">{{ row.received_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time><span class="timeline-risk risk-{{ row.severity }}{% if row.noise %} noise{% endif %}">Deleted</span></div>
+              <div class="timeline-who"><strong>{{ row.hostname }}</strong><span class="cell-muted"> · {{ row.username }}</span><span class="cell-muted mono-snip">{{ row.machine_id }}</span></div>
+              <div class="timeline-change"><code class="fim-path">{{ row.path }}</code></div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if not timeline_deleted %}
+        <p class="empty-hint">No deleted-file events yet for this selection.</p>
+        {% endif %}
+      </section>
+      {% else %}
+      <p class="empty-hint">No file events yet. Start the agent, ensure your test file is under a <em>watched</em> folder from <a href="/features/file-integrity">File integrity</a>, and remove <code class="inline-code">.txt</code> from ignored extensions if you want every text edit logged. Inventory batches may take a few reporting cycles.</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="connect-panel activity-panel p-sec" role="tabpanel" aria-labelledby="alog-sec">
+    <div class="tool-actions" style="margin-bottom: 1rem;">
+      <label class="field-label" for="clog-device-select-sec">Select PC</label>
+      <select id="clog-device-select-sec" class="settings-select">
+        <option value="">All devices</option>
+        {% for d in registered_devices %}
+        <option value="{{ d.device_id }}">{{ d.display_name or d.hostname }} ({{ d.device_id }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div id="security-log-root" class="change-log-root" data-max-report-id="{{ security_max_id }}">
+      {% if security_events %}
+      <section class="timeline-section" aria-label="Device security timeline">
+        <h2 class="tool-panel-title">Vulnerable or risky check-ins</h2>
+        <ul class="timeline timeline-security" id="security-timeline-list">
+          {% for row in security_events %}
+          <li class="timeline-item sev-{{ row.severity }}" data-sec-id="{{ row.id }}" data-machine-id="{{ row.machine_id }}" data-severity="{{ row.severity }}">
+            <div class="timeline-track">
+              <span class="timeline-dot" aria-hidden="true"></span>
+            </div>
+            <div class="timeline-body">
+              <div class="timeline-meta">
+                <time class="timeline-time" datetime="{{ row.received_at_iso or (row.received_at.isoformat() + 'Z') }}">{{ row.received_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time>
+                <span class="timeline-risk risk-{{ row.severity }}">Risk {{ row.risk_score }}/100</span>
+              </div>
+              <div class="timeline-who">
+                <strong>{{ row.hostname }}</strong>
+                <span class="cell-muted"> · {{ row.username }}</span>
+                <span class="cell-muted mono-snip">{{ row.machine_id }}</span>
+              </div>
+              <ul class="sec-issues compact">
+                {% for issue in row.issues %}
+                <li class="sec-issue-lvl-{{ issue.level }}">{{ issue.text }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% else %}
+      <p class="empty-hint">No notable security issues in recent history, or agents have not reported yet.</p>
+      {% endif %}
+    </div>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/change-log.js" defer></script>
+<script src="/static/time-format.js" defer></script>
+{% endblock %}

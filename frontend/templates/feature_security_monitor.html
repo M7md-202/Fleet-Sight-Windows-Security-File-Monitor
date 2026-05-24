@@ -1,0 +1,38 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Windows Security Monitor — MOJ Monitor{% endblock %}
+{% block content %}
+<header class="feature-page-head">
+  <div class="feature-page-icon" aria-hidden="true">&#128737;</div>
+  <h1>Windows Security Monitor</h1>
+  <p class="feature-page-lead">
+    Firewall, Microsoft Defender, BitLocker, and Windows Update are combined in one workspace for faster triage.
+    Use local actions for this PC, then review fleet posture and recommendations below.
+  </p>
+</header>
+
+<section class="tool-panel" aria-labelledby="sec-actions-h">
+  <h2 id="sec-actions-h" class="tool-panel-title">Quick actions on this PC</h2>
+  <div class="tool-actions">
+    <a class="btn btn-primary" href="ms-settings:network-firewall">Open Firewall</a>
+    <a class="btn btn-ghost" href="windowsdefender://threat/">Open Defender</a>
+    <a class="btn btn-ghost" href="ms-settings:windowsupdate">Open Windows Update</a>
+  </div>
+  <p class="tool-panel-desc muted-sm">BitLocker settings are visible in Windows Settings and Control Panel on supported editions.</p>
+</section>
+
+<section class="tool-panel" aria-labelledby="sec-check-h">
+  <h2 id="sec-check-h" class="tool-panel-title">Local remediation checklist</h2>
+  <div class="checklist" data-checklist="moj-security-monitor">
+    <label class="check-row"><input type="checkbox" data-check-id="fw-on" /> Firewall enabled on Domain, Private, and Public profiles</label>
+    <label class="check-row"><input type="checkbox" data-check-id="df-rt" /> Defender real-time protection enabled</label>
+    <label class="check-row"><input type="checkbox" data-check-id="bl-on" /> BitLocker enabled on OS drive</label>
+    <label class="check-row"><input type="checkbox" data-check-id="wu-fresh" /> Windows Update checked and pending patches installed</label>
+  </div>
+</section>
+
+{% include "_posture_counts.html" %}
+{% include "_devices_posture_table.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/feature-tools.js" defer></script>
+{% endblock %}

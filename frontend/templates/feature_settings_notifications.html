@@ -1,0 +1,60 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Notifications — Settings — FleetSight{% endblock %}
+{% block content %}
+<div class="settings-detail-page">
+  <p class="settings-back-row"><a class="settings-back-link" href="/features/settings">← Settings</a></p>
+  <header class="settings-detail-head">
+    <h1 class="settings-content-title" id="settings-main-heading">Notifications</h1>
+    <p class="settings-content-lead">
+      Desktop notifications need browser permission. In-page toasts appear while this app is open. Everything below is saved in this browser only.
+    </p>
+  </header>
+
+  <section class="settings-detail-card" aria-labelledby="set-notify-h">
+    <h2 id="set-notify-h" class="settings-card-heading">Alerts in this browser</h2>
+    <ul class="settings-list" id="settings-form">
+      <li class="settings-row">
+        <label class="settings-label">
+          <input type="checkbox" id="set-desktop-master" />
+          <span>Desktop notifications (high-severity alerts)</span>
+        </label>
+        <p class="settings-hint">System toasts while the tab is open. Turn off to silence all desktop alerts.</p>
+      </li>
+      <li class="settings-row settings-sub">
+        <label class="settings-label">
+          <input type="checkbox" id="set-desktop-file" />
+          <span>File integrity desktop alerts</span>
+        </label>
+      </li>
+      <li class="settings-row settings-sub">
+        <label class="settings-label">
+          <input type="checkbox" id="set-desktop-sec" />
+          <span>Device security desktop alerts</span>
+        </label>
+      </li>
+      <li class="settings-row">
+        <label class="settings-label">
+          <input type="checkbox" id="set-inpage-toasts" />
+          <span>In-page toast banners</span>
+        </label>
+        <p class="settings-hint">Corner alerts on dashboard and feature pages from recent critical file events.</p>
+      </li>
+      <li class="settings-row">
+        <label class="settings-label">
+          <input type="checkbox" id="set-auto-permission" />
+          <span>Ask for notification permission automatically</span>
+        </label>
+        <p class="settings-hint">When off, use the button below when you want to enable.</p>
+      </li>
+    </ul>
+    <div class="tool-actions settings-actions">
+      <button type="button" class="btn btn-primary" id="set-btn-request-perm">Request browser notification permission</button>
+      <button type="button" class="btn btn-ghost" id="set-btn-test-notify">Send test desktop notification</button>
+    </div>
+    <p id="set-perm-status" class="fim-policy-status" aria-live="polite"></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/settings-page.js" defer></script>
+{% endblock %}

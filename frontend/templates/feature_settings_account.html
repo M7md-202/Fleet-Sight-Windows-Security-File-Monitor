@@ -1,0 +1,45 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Account — Settings — FleetSight{% endblock %}
+{% block content %}
+<div class="settings-detail-page">
+  <p class="settings-back-row"><a class="settings-back-link" href="/features/settings">← Settings</a></p>
+  <header class="settings-detail-head">
+    <h1 class="settings-content-title" id="settings-main-heading">Account</h1>
+    <p class="settings-content-lead">Signed-in identity for this workspace. For password reset, use the link on the sign-in page.</p>
+  </header>
+
+  <section class="settings-detail-card" aria-labelledby="acct-info-h">
+    <h2 id="acct-info-h" class="settings-card-heading">Account information</h2>
+    <p class="settings-card-sub">Details from your user record on this server.</p>
+    <dl class="settings-info-grid">
+      <div>
+        <dt>Username</dt>
+        <dd>{% if account_username %}{{ account_username }}{% else %}<span class="settings-info-muted">Not set</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ account_email or "—" }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="settings-detail-card settings-detail-card--danger" aria-labelledby="acct-danger-h">
+    <h2 id="acct-danger-h" class="settings-card-heading">Delete account</h2>
+    <p class="settings-card-sub">This is permanent. Verify with an MFA code sent to your email.</p>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-ghost" id="account-delete-request-btn">Request delete-account MFA code</button>
+    </div>
+    <div class="settings-field">
+      <label for="account-delete-code" class="settings-field-label">MFA code</label>
+      <input id="account-delete-code" class="field-input" type="text" placeholder="Enter MFA code" autocomplete="one-time-code" />
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="btn btn-primary" id="account-delete-confirm-btn">Delete account</button>
+    </div>
+    <p id="account-delete-status" class="fim-policy-status" aria-live="polite"></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/settings-page.js" defer></script>
+{% endblock %}

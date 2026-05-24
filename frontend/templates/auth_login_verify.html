@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}MFA — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Check your email</h1>
+    {% if local_code %}
+    <p class="fim-policy-status">SMTP is not configured, so no email was sent. Your code for this sign-in (this PC only):</p>
+    <p class="tool-panel-desc" style="font-size:1.25rem;font-family:var(--mono,monospace);letter-spacing:0.12em;"><strong>{{ local_code }}</strong></p>
+    <p class="tool-panel-desc muted-sm">Configure <code>MOJ_SMTP_HOST</code> and <code>MOJ_SMTP_FROM</code> to receive codes by email.</p>
+    {% elif not smtp_configured %}
+    <p class="fim-policy-status">No email was sent. Find the MFA code in the server console window, or set <code>MOJ_SMTP_*</code> variables.</p>
+    {% else %}
+    <p class="tool-panel-desc">Enter the MFA code we sent to the address on file for this account.</p>
+    {% endif %}
+    {% if error == "invalid" %}
+    <p class="fim-policy-status is-error">Incorrect code. Try again.</p>
+    {% elif error == "expired" %}
+    <p class="fim-policy-status is-error">This step expired. <a href="/auth">Start sign-in again</a>.</p>
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/login/verify">
+      <input type="hidden" name="challenge_id" value="{{ challenge_id }}" />
+      <label class="field-label" for="code">MFA code</label>
+      <input id="code" name="code" class="field-input" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="6-digit code" />
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+    <p class="tool-panel-desc muted-sm"><a href="/auth">Back to login</a></p>
+  </section>
+</main>
+{% endblock %}

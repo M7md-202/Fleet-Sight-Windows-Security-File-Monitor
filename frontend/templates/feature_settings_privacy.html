@@ -1,0 +1,46 @@
+{% extends "layout_sidebar.html" %}
+{% block title %}Privacy and security — Settings — FleetSight{% endblock %}
+{% block content %}
+<div class="settings-detail-page">
+  <p class="settings-back-row"><a class="settings-back-link" href="/features/settings">← Settings</a></p>
+  <header class="settings-detail-head">
+    <h1 class="settings-content-title" id="settings-main-heading">Privacy and security</h1>
+    <p class="settings-content-lead">
+      Control how this browser loads timeline data and what stays hidden by default. Stored in <strong>local storage</strong> on your device only.
+      After changing poll timing, open <a href="/features/change-log">Activity log</a> so the new interval applies.
+    </p>
+  </header>
+
+  <section class="settings-detail-card" aria-labelledby="priv-activity-h">
+    <h2 id="priv-activity-h" class="settings-card-heading">Activity log</h2>
+    <p class="settings-card-sub">How often the open Activity log page fetches new rows (lower = fresher, more requests).</p>
+    <div class="settings-field">
+      <label for="set-poll-interval" class="settings-field-label">Poll interval</label>
+      <select id="set-poll-interval" class="settings-select">
+        <option value="4000">Every 4 seconds</option>
+        <option value="8000">Every 8 seconds</option>
+        <option value="15000">Every 15 seconds</option>
+        <option value="30000">Every 30 seconds</option>
+      </select>
+    </div>
+    <div class="settings-row settings-row--spaced">
+      <label class="settings-label">
+        <input type="checkbox" id="set-hide-noise-default" />
+        <span>Default “Hide policy-filtered noise” on Activity log</span>
+      </label>
+      <p class="settings-hint settings-hint--flush">When enabled, low-value policy noise stays collapsed until you expand it.</p>
+    </div>
+  </section>
+
+  <section class="settings-detail-card" aria-labelledby="priv-endpoints-h">
+    <h2 id="priv-endpoints-h" class="settings-card-heading">Endpoint data &amp; policies</h2>
+    <p class="settings-card-sub">
+      Agents send telemetry to your backend. Watched paths and ignore rules are not edited here—use
+      <a href="/features/file-integrity">File integrity</a> and <a href="/features/connect">Connect &amp; test</a>.
+    </p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/settings-page.js" defer></script>
+{% endblock %}

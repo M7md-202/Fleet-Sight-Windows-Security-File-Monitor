@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New password — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Set a new password</h1>
+    <p class="tool-panel-desc">Your email was verified. Enter and confirm your new password; it will replace the old one.</p>
+    {% if error == "short" %}
+    <p class="fim-policy-status is-error">Password must be at least 8 characters.</p>
+    {% elif error == "mismatch" %}
+    <p class="fim-policy-status is-error">Passwords do not match.</p>
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/forgot/reset">
+      <label class="field-label" for="new_password">New password</label>
+      <input id="new_password" name="new_password" class="field-input" type="password" autocomplete="new-password" required minlength="8" />
+      <label class="field-label" for="confirm_password">Confirm new password</label>
+      <input id="confirm_password" name="confirm_password" class="field-input" type="password" autocomplete="new-password" required minlength="8" />
+      <button class="btn btn-primary" type="submit">Update password</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

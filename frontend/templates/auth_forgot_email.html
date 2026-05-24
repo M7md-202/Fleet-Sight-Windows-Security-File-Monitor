@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Forgot password — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Reset password</h1>
+    <p class="tool-panel-desc">Enter the email address on your account. We will send a verification code.</p>
+    {% if error == "unknown_email" %}
+    <p class="fim-policy-status is-error">No account uses that email.</p>
+    {% elif error == "expired" %}
+    <p class="fim-policy-status is-error">That reset link expired. Start again.</p>
+    {% elif error == "smtp" %}
+    <p class="fim-policy-status is-error">Could not send email. Check SMTP in <code>backend/.env</code> and the server window for the error.</p>
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/forgot/send">
+      <label class="field-label" for="email">Email</label>
+      <input id="email" name="email" class="field-input" type="email" autocomplete="email" required />
+      <button class="btn btn-primary" type="submit">Send code</button>
+    </form>
+    <p class="tool-panel-desc muted-sm"><a href="/auth">Back to sign in</a></p>
+  </section>
+</main>
+{% endblock %}

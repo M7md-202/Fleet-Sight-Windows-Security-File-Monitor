@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Enter code — MOJ Monitor{% endblock %}
+{% block body %}
+<main class="auth-page-wrap">
+  <section class="auth-card-main">
+    <h1>Enter verification code</h1>
+    {% if local_code %}
+    <p class="fim-policy-status">This server is not set up to send email (SMTP is not configured). Because you are browsing from this machine, your code is shown below.</p>
+    <p class="tool-panel-desc" style="font-size:1.25rem;font-family:var(--mono,monospace);letter-spacing:0.12em;"><strong>{{ local_code }}</strong></p>
+    <p class="tool-panel-desc muted-sm">For real mail, set <code>MOJ_SMTP_HOST</code>, <code>MOJ_SMTP_FROM</code>, and usually <code>MOJ_SMTP_USER</code> / <code>MOJ_SMTP_PASSWORD</code> in the environment before starting the server.</p>
+    {% elif not smtp_configured %}
+    <p class="fim-policy-status">No email was sent: SMTP is not configured. Open the <strong>MOJ Monitor — server</strong> command window — the full message and code were printed there — or configure the <code>MOJ_SMTP_*</code> variables.</p>
+    {% else %}
+    <p class="tool-panel-desc">Check your inbox for the code we sent, then enter it below. If the code is wrong you stay on this step until it is correct or the link expires.</p>
+    {% endif %}
+    {% if error == "invalid" %}
+    <p class="fim-policy-status is-error">That code is incorrect. Try again.</p>
+    {% elif error == "expired" %}
+    <p class="fim-policy-status is-error">This link has expired. Start registration again from the beginning.</p>
+    {% endif %}
+    <form class="auth-form" method="post" action="/auth/register/verify">
+      <input type="hidden" name="pending_id" value="{{ pending_id }}" />
+      <label class="field-label" for="code">Verification code</label>
+      <input id="code" name="code" class="field-input" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="6-digit code" />
+      <button class="btn btn-primary" type="submit">Verify and finish</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

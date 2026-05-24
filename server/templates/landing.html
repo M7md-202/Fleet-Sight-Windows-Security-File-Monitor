@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}MOJ Monitor — Endpoint security overview{% endblock %}
+{% block content %}
+<main>
+  <section class="hero">
+    <span class="hero-badge">Windows monitoring MVP</span>
+    <h1>See risk across your machines in one place</h1>
+    <p class="lead">
+      Lightweight agent reports firewall, Defender, BitLocker, patch age, and watched-folder activity.
+      The server scores risk, stores history, and surfaces recommended fixes on a live dashboard.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/dashboard">Open live dashboard</a>
+      <a class="btn btn-ghost" href="/docs">Explore REST API</a>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="section-title">What it monitors</h2>
+    <p class="section-intro">
+      Each heartbeat combines system posture checks with optional document-folder events so you can spot misconfiguration and suspicious change together.
+    </p>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#128737;</div>
+        <h3>Windows Firewall</h3>
+        <p>Validates that the firewall is enabled across profiles. Gaps add to the risk score and trigger remediation hints.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#128274;</div>
+        <h3>Microsoft Defender</h3>
+        <p>Tracks real-time protection. Disabled realtime protection is flagged immediately for security teams.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#128190;</div>
+        <h3>BitLocker</h3>
+        <p>Reports whether the system drive is protected. Helps ensure devices at rest meet your encryption bar.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#8635;</div>
+        <h3>Windows Update freshness</h3>
+        <p>Uses last-update age in days. Systems falling behind policy thresholds raise the score and recommendations.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#128196;</div>
+        <h3>File &amp; folder integrity</h3>
+        <p>The agent watches a configurable directory (e.g. secure_docs) and streams create/modify/delete events to the server.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#9889;</div>
+        <h3>Risk scoring &amp; API ingest</h3>
+        <p>POST JSON to <code style="font-family:var(--mono);font-size:0.85em;color:var(--accent);">/ingest</code> with an API key. Responses include computed risk and alert strings for automation.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-intro">Three moving parts: the Python agent on each PC, your FastAPI server, and the browser dashboard.</p>
+    <div class="flow">
+      <div class="flow-step">
+        <span>01</span>
+        <h4>Agent collects</h4>
+        <p>Runs on Windows, merges system status and file watcher events into a single payload on a timer.</p>
+      </div>
+      <div class="flow-step">
+        <span>02</span>
+        <h4>Server ingests</h4>
+        <p><code style="font-family:var(--mono);font-size:0.8em;">POST /ingest</code> validates the key, computes risk, persists to SQLite, returns alerts.</p>
+      </div>
+      <div class="flow-step">
+        <span>03</span>
+        <h4>You review</h4>
+        <p>Dashboard shows the latest report per machine, sorted by risk, with file activity and next steps.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="api" aria-labelledby="api-heading">
+    <h2 class="section-title" id="api-heading">Secure ingest</h2>
+    <p class="section-intro">Authenticate with the <code style="font-family:var(--mono);font-size:0.85em;">x-api-key</code> header. Tune keys in <code style="font-family:var(--mono);font-size:0.85em;">server/app.py</code> before production.</p>
+    <div class="api-panel">
+      <header>Example request</header>
+      <pre>POST /ingest HTTP/1.1
+Host: your-server:8000
+Content-Type: application/json
+x-api-key: DEMO-KEY-CHANGE-ME
+
+{
+  "machine_id": "PC-001",
+  "hostname": "WORKSTATION",
+  "username": "operator",
+  "firewall": { "enabled_all_profiles": true },
+  "defender": { "realtime_enabled": true },
+  "bitlocker": { "system_drive_protected": true },
+  "windows_update": { "last_update_days_ago": 5 },
+  "document_changes": []
+}</pre>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-label="Get started">
+    <h2>Ready to see your fleet?</h2>
+    <p>Start the server, run the agent, then open the dashboard to verify end-to-end flow.</p>
+    <a class="btn btn-primary" href="/dashboard">Go to dashboard</a>
+  </section>
+</main>
+{% endblock %}
